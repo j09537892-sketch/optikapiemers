@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optikas veikals | Briļļu filtrēšana</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3a86ff;
+            --primary-dark: #2667cc;
+            --secondary: #ff006e;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 12px;
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), #1a56db);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 2.2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .cart-icon {
+            position: relative;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--secondary);
+            color: white;
+            font-size: 0.8rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Main layout */
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* Filters sidebar */
+        .filters-sidebar {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            height: fit-content;
+        }
+
+        .filter-section {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .filter-section:last-child {
+            border-bottom: none;
+        }
+
+        .filter-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+
+        .filter-title h3 {
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+        }
+
+        .filter-title i {
+            transition: transform 0.3s;
+            color: var(--gray);
+        }
+
+        .filter-content {
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            max-height: 500px;
+        }
+
+        .filter-content.collapsed {
+            max-height: 0;
+        }
+
+        /* Price range slider */
+        .price-range {
+            padding: 10px 0;
+        }
+
+        .price-inputs {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .price-input {
+            width: 45%;
+            padding: 8px 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .slider-container {
+            height: 6px;
+            background-color: var(--light-gray);
+            border-radius: 5px;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .slider-fill {
+            position: absolute;
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 5px;
+        }
+
+        .slider-handle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Checkbox and radio styles */
+        .option-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            background-color: var(--light-gray);
+            border-radius: 6px;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .option-item:hover {
+            background-color: #dbeafe;
+        }
+
+        .option-item.selected {
+            background-color: #dbeafe;
+            border: 1px solid var(--primary);
+        }
+
+        .option-item input {
+            display: none;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 0;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .checkbox-label input:checked + .custom-checkbox {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox-label input:checked + .custom-checkbox::after {
+            content: "✓";
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        /* Size inputs */
+        .size-inputs {
+            display: flex;
+            gap: 15px;
+        }
+
+        .size-input {
+            flex: 1;
+        }
+
+        .size-input label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .size-input input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        /* Products grid */
+        .products-section {
+            flex: 3;
+            min-width: 300px;
+        }
+
+        .products-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .products-header h2 {
+            color: var(--primary-dark);
+            font-size: 1.5rem;
+        }
+
+        .results-count {
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            height: 180px;
+            background-color: #f0f4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .product-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-brand {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .product-name {
+            font-weight: 700;
+            margin: 8px 0;
+            font-size: 1.1rem;
+        }
+
+        .product-details {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .product-price {
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-top: 10px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background-color: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: #f0f7ff;
+        }
+
+        /* Selected filters */
+        .selected-filters {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 25px;
+        }
+
+        .selected-filters h3 {
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .filter-tag {
+            background-color: #dbeafe;
+            color: var(--primary-dark);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-tag i {
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* Reset filters button */
+        .reset-filters {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .reset-btn {
+            background-color: var(--light-gray);
+            color: var(--dark);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            background-color: #dee2e6;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 20px;
+            color: var(--light);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-section ul li a {
+            color: #adb5bd;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-section ul li a:hover {
+            color: white;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #495057;
+            color: #adb5bd;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .filters-sidebar {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .option-group {
+                flex-direction: column;
+            }
+            
+            .size-inputs {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-glasses"></i>
+                    <h1>Optikas Veikals</h1>
+                </div>
+                <div class="cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <div class="cart-count">3</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="main-content">
+            <!-- Filters sidebar -->
+            <aside class="filters-sidebar">
+                <h2>Filtrēšanas opcijas</h2>
+                
+                <!-- Price filter -->
+                <div class="filter-section">
+                    <div class="filter-title" id="priceFilterTitle">
+                        <h3>Cena (€)</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="filter-content" id="priceFilterContent">
+                        <div class="price-range">
+                            <div class="price-inputs">
+                                <input type="number" id="minPrice" class="price-input" min="0" max="500" value="0" placeholder="Min">
+                                <span>līdz</span>
+                                <input type="number" id="maxPrice" class="price-input" min="50" max="1000" value="500" placeholder="Max">
+                            </div>
+                            <div class="slider-container">
+                                <div class="slider-fill" id="sliderFill"></div>
+                                <div class="slider-handle" id="minHandle" style="left: 0%"></div>
+                                <div class="slider-handle" id="maxHandle" style="left: 100%"></div>
+                            </div>
+                            <div class="price-display">
+                                <p>Izvēlētais diapazons: <span id="priceRangeDisplay">0 - 500 €</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Frame shape filter -->
+                <div class="filter-section">
+                    <div class="filter-title" id="shapeFilterTitle">
+                        <h3>Rāmja forma</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="filter-content" id="shapeFilterContent">
+                        <div class="option-group">
+                            <div class="option-item" data-value="kvadratveida">
+                                <input type="radio" name="shape" id="shapeSquare" value="kvadratveida">
+                                <label for="shapeSquare">Kvadrātveida</label>
+                            </div>
+                            <div class="option-item" data-value="apla">
+                                <input type="radio" name="shape" id="shapeRound" value="apla">
+                                <label for="shapeRound">Apaļa</label>
+                            </div>
+                            <div class="option-item" data-value="kantaina">
+                                <input type="radio" name="shape" id="shapeAngular" value="kantaina">
+                                <label for="shapeAngular">Kantaina</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Target audience filter -->
+                <div class="filter-section">
+                    <div class="filter-title" id="audienceFilterTitle">
+                        <h3>Mērķauditorija</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="filter-content" id="audienceFilterContent">
+                        <div class="option-group">
+                            <div class="option-item" data-value="bērniem">
+                                <input type="checkbox" id="audienceChildren" value="bērniem">
+                                <label for="audienceChildren">Bērniem</label>
+                            </div>
+                            <div class="option-item" data-value="sievietēm">
+                                <input type="checkbox" id="audienceWomen" value="sievietēm">
+                                <label for="audienceWomen">Sievietēm</label>
+                            </div>
+                            <div class="option-item" data-value="vīriešiem">
+                                <input type="checkbox" id="audienceMen" value="vīriešiem">
+                                <label for="audienceMen">Vīriešiem</label>
+                            </div>
+                            <div class="option-item" data-value="uniseks">
+                                <input type="checkbox" id="audienceUnisex" value="uniseks">
+                                <label for="audienceUnisex">Uniseks</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Brands filter -->
+                <div class="filter-section">
+                    <div class="filter-title" id="brandFilterTitle">
+                        <h3>Zīmols</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="filter-content" id="brandFilterContent">
+                        <div>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="brandPrada" value="Prada">
+                                <span class="custom-checkbox"></span>
+                                <span>Prada</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="brandGucci" value="Gucci">
+                                <span class="custom-checkbox"></span>
+                                <span>Gucci</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="brandBoss" value="Boss">
+                                <span class="custom-checkbox"></span>
+                                <span>Boss</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="brandPolice" value="Police">
+                                <span class="custom-checkbox"></span>
+                                <span>Police</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="brandRayBan" value="Ray-Ban">
+                                <span class="custom-checkbox"></span>
+                                <span>Ray-Ban</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="brandDiverso" value="Diverso">
+                                <span class="custom-checkbox"></span>
+                                <span>Diverso</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="brandVogue" value="Vogue">
+                                <span class="custom-checkbox"></span>
+                                <span>Vogue</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="brandPolar" value="Polar">
+                                <span class="custom-checkbox"></span>
+                                <span>Polar</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Size filter -->
+                <div class="filter-section">
+                    <div class="filter-title" id="sizeFilterTitle">
+                        <h3>Izmēri (mm)</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="filter-content" id="sizeFilterContent">
+                        <div class="size-inputs">
+                            <div class="size-input">
+                                <label for="legLength">Kājiņas garums</label>
+                                <input type="number" id="legLength" min="120" max="160" placeholder="120-160 mm">
+                            </div>
+                            <div class="size-input">
+                                <label for="lensDistance">Attālums starp lēcām</label>
+                                <input type="number" id="lensDistance" min="50" max="80" placeholder="50-80 mm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Frame type filter -->
+                <div class="filter-section">
+                    <div class="filter-title" id="frameFilterTitle">
+                        <h3>Rāmja veids</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="filter-content" id="frameFilterContent">
+                        <div class="option-group">
+                            <div class="option-item" data-value="stīga">
+                                <input type="radio" name="frameType" id="frameString" value="stīga">
+                                <label for="frameString">Stīga</label>
+                            </div>
+                            <div class="option-item" data-value="skruvbrilles">
+                                <input type="radio" name="frameType" id="frameScrew" value="skruvbrilles">
+                                <label for="frameScrew">Skrūvbrilles</label>
+                            </div>
+                            <div class="option-item" data-value="pilns">
+                                <input type="radio" name="frameType" id="frameFull" value="pilns">
+                                <label for="frameFull">Pilns ietvars</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="reset-filters">
+                    <button class="reset-btn" id="resetFilters">Atiestatīt visus filtrus</button>
+                </div>
+            </aside>
+            
+            <!-- Products section -->
+            <section class="products-section">
+                <div class="selected-filters">
+                    <h3>Pašlaik izvēlētie filtri:</h3>
+                    <div class="filter-tags" id="selectedFilters">
+                        <div class="filter-tag">Cena: 0 - 500 € <i class="fas fa-times"></i></div>
+                        <!-- Selected filters will be added here by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="products-header">
+                    <h2>Briļļu piedāvājums</h2>
+                    <div class="results-count">Atlasīti <span id="productCount">12</span> produkti</div>
+                </div>
+                
+                <div class="products-grid" id="productsGrid">
+                    <!-- Product cards will be populated by JavaScript -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Optikas Veikals</h3>
+                    <p>Piedāvājam plašu briļļu izvēli – no moderniem dizainiem līdz klasiskajiem modeļiem. Mēs rūpējamies par jūsu redzi un stilu.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Kontakti</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> Brīvības iela 123, Rīga</li>
+                        <li><i class="fas fa-phone"></i> +371 67 123 456</li>
+                        <li><i class="fas fa-envelope"></i> info@optikasveikals.lv</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Ātrās saites</h3>
+                    <ul>
+                        <li><a href="#">Par mums</a></li>
+                        <li><a href="#">Piegāde un samaksa</a></li>
+                        <li><a href="#">Atgriešanas politika</a></li>
+                        <li><a href="#">Privātuma politika</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Optikas Veikals. Visas tiesības aizsargātas.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Product data
+        const products = [
+            { id: 1, name: "Classic Square", brand: "Ray-Ban", price: 129, shape: "kvadratveida", audience: ["vīriešiem", "sievietēm"], frameType: "pilns", legLength: 140, lensDistance: 62, image: "square-frame.png" },
+            { id: 2, name: "Elegant Round", brand: "Gucci", price: 299, shape: "apla", audience: ["sievietēm"], frameType: "pilns", legLength: 135, lensDistance: 58, image: "round-frame.png" },
+            { id: 3, name: "Modern Angular", brand: "Prada", price: 279, shape: "kantaina", audience: ["vīriešiem"], frameType: "skruvbrilles", legLength: 145, lensDistance: 64, image: "angular-frame.png" },
+            { id: 4, name: "Kids Fun", brand: "Polar", price: 89, shape: "apla", audience: ["bērniem"], frameType: "pilns", legLength: 125, lensDistance: 52, image: "kids-frame.png" },
+            { id: 5, name: "Slim String", brand: "Police", price: 159, shape: "kvadratveida", audience: ["uniseks"], frameType: "stīga", legLength: 138, lensDistance: 60, image: "string-frame.png" },
+            { id: 6, name: "Business Style", brand: "Boss", price: 249, shape: "kantaina", audience: ["vīriešiem"], frameType: "pilns", legLength: 142, lensDistance: 63, image: "business-frame.png" },
+            { id: 7, name: "Fashion Vogue", brand: "Vogue", price: 199, shape: "apla", audience: ["sievietēm"], frameType: "skruvbrilles", legLength: 132, lensDistance: 57, image: "vogue-frame.png" },
+            { id: 8, name: "Sport Diverso", brand: "Diverso", price: 179, shape: "kantaina", audience: ["uniseks"], frameType: "pilns", legLength: 140, lensDistance: 61, image: "sport-frame.png" },
+            { id: 9, name: "Aviator Classic", brand: "Ray-Ban", price: 189, shape: "kantaina", audience: ["uniseks"], frameType: "skruvbrilles", legLength: 143, lensDistance: 62, image: "aviator-frame.png" },
+            { id: 10, name: "Teen Color", brand: "Polar", price: 79, shape: "kvadratveida", audience: ["bērniem", "sievietēm"], frameType: "pilns", legLength: 130, lensDistance: 55, image: "teen-frame.png" },
+            { id: 11, name: "Luxury Gold", brand: "Gucci", price: 349, shape: "apla", audience: ["sievietēm"], frameType: "pilns", legLength: 136, lensDistance: 59, image: "luxury-frame.png" },
+            { id: 12, name: "Minimalist", brand: "Prada", price: 229, shape: "kvadratveida", audience: ["vīriešiem", "sievietēm"], frameType: "stīga", legLength: 139, lensDistance: 60, image: "minimalist-frame.png" }
+        ];
+
+        // Current filters state
+        let filters = {
+            minPrice: 0,
+            maxPrice: 500,
+            shape: "",
+            audience: [],
+            brands: [],
+            legLength: null,
+            lensDistance: null,
+            frameType: ""
+        };
+
+        // DOM elements
+        const minPriceInput = document.getElementById('minPrice');
+        const maxPriceInput = document.getElementById('maxPrice');
+        const minHandle = document.getElementById('minHandle');
+        const maxHandle = document.getElementById('maxHandle');
+        const sliderFill = document.getElementById('sliderFill');
+        const priceRangeDisplay = document.getElementById('priceRangeDisplay');
+        const selectedFiltersContainer = document.getElementById('selectedFilters');
+        const productsGrid = document.getElementById('productsGrid');
+        const productCount = document.getElementById('productCount');
+        const resetButton = document.getElementById('resetFilters');
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Render initial products
+            renderProducts();
+            
+            // Setup event listeners for filter toggles
+            setupFilterToggles();
+            
+            // Setup price range slider
+            setupPriceSlider();
+            
+            // Setup other filter event listeners
+            setupFilterListeners();
+            
+            // Setup reset button
+            resetButton.addEventListener('click', resetFilters);
+        });
+
+        // Setup filter section toggles (collapsible)
+        function setupFilterToggles() {
+            const filterTitles = document.querySelectorAll('.filter-title');
+            
+            filterTitles.forEach(title => {
+                title.addEventListener('click', function() {
+                    const content = this.nextElementSibling;
+                    const icon = this.querySelector('i');
+                    
+                    content.classList.toggle('collapsed');
+                    
+                    if (content.classList.contains('collapsed')) {
+                        icon.classList.remove('fa-chevron-down');
+                        icon.classList.add('fa-chevron-right');
+                    } else {
+                        icon.classList.remove('fa-chevron-right');
+                        icon.classList.add('fa-chevron-down');
+                    }
+                });
+            });
+        }
+
+        // Setup price range slider functionality
+        function setupPriceSlider() {
+            const minPrice = 0;
+            const maxPrice = 1000;
+            
+            // Set initial values
+            minPriceInput.value = filters.minPrice;
+            maxPriceInput.value = filters.maxPrice;
+            
+            // Update slider position based on input values
+            function updateSlider() {
+                const minPercent = (filters.minPrice / maxPrice) * 100;
+                const maxPercent = (filters.maxPrice / maxPrice) * 100;
+                
+                minHandle.style.left = `${minPercent}%`;
+                maxHandle.style.left = `${maxPercent}%`;
+                sliderFill.style.left = `${minPercent}%`;
+                sliderFill.style.width = `${maxPercent - minPercent}%`;
+                
+                priceRangeDisplay.textContent = `${filters.minPrice} - ${filters.maxPrice} €`;
+                
+                // Update selected filters display
+                updateSelectedFilters();
+            }
+            
+            // Handle min price input change
+            minPriceInput.addEventListener('input', function() {
+                let value = parseInt(this.value);
+                if (value < minPrice) value = minPrice;
+                if (value > filters.maxPrice - 10) value = filters.maxPrice - 10;
+                
+                filters.minPrice = value;
+                this.value = value;
+                updateSlider();
+                renderProducts();
+            });
+            
+            // Handle max price input change
+            maxPriceInput.addEventListener('input', function() {
+                let value = parseInt(this.value);
+                if (value > maxPrice) value = maxPrice;
+                if (value < filters.minPrice + 10) value = filters.minPrice + 10;
+                
+                filters.maxPrice = value;
+                this.value = value;
+                updateSlider();
+                renderProducts();
+            });
+            
+            // Handle slider drag functionality
+            function setupHandleDrag(handle, isMinHandle) {
+                let isDragging = false;
+                
+                handle.addEventListener('mousedown', function(e) {
+                    isDragging = true;
+                    document.addEventListener('mousemove', onMouseMove);
+                    document.addEventListener('mouseup', onMouseUp);
+                });
+                
+                handle.addEventListener('touchstart', function(e) {
+                    isDragging = true;
+                    document.addEventListener('touchmove', onTouchMove);
+                    document.addEventListener('touchend', onTouchEnd);
+                });
+                
+                function onMouseMove(e) {
+                    if (!isDragging) return;
+                    updateHandlePosition(e.clientX, isMinHandle);
+                }
+                
+                function onTouchMove(e) {
+                    if (!isDragging) return;
+                    updateHandlePosition(e.touches[0].clientX, isMinHandle);
+                }
+                
+                function onMouseUp() {
+                    isDragging = false;
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                }
+                
+                function onTouchEnd() {
+                    isDragging = false;
+                    document.removeEventListener('touchmove', onTouchMove);
+                    document.removeEventListener('touchend', onTouchEnd);
+                }
+                
+                function updateHandlePosition(clientX, isMin) {
+                    const sliderRect = sliderFill.parentElement.getBoundingClientRect();
+                    let percent = (clientX - sliderRect.left) / sliderRect.width * 100;
+                    
+                    if (percent < 0) percent = 0;
+                    if (percent > 100) percent = 100;
+                    
+                    const price = Math.round((percent / 100) * maxPrice);
+                    
+                    if (isMin) {
+                        if (price >= filters.maxPrice - 10) return;
+                        filters.minPrice = price;
+                        minPriceInput.value = price;
+                    } else {
+                        if (price <= filters.minPrice + 10) return;
+                        filters.maxPrice = price;
+                        maxPriceInput.value = price;
+                    }
+                    
+                    updateSlider();
+                    renderProducts();
+                }
+            }
+            
+            setupHandleDrag(minHandle, true);
+            setupHandleDrag(maxHandle, false);
+            
+            // Initial slider update
+            updateSlider();
+        }
+
+        // Setup other filter event listeners
+        function setupFilterListeners() {
+            // Frame shape selection
+            document.querySelectorAll('input[name="shape"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    filters.shape = this.value;
+                    updateSelectedFilters();
+                    renderProducts();
+                    
+                    // Update visual selection state
+                    document.querySelectorAll('.option-item[data-value]').forEach(item => {
+                        if (item.dataset.value === this.value) {
+                            item.classList.add('selected');
+                        } else {
+                            item.classList.remove('selected');
+                        }
+                    });
+                });
+            });
+            
+            // Audience selection
+            document.querySelectorAll('input[type="checkbox"][id^="audience"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        filters.audience.push(this.value);
+                    } else {
+                       
